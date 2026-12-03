@@ -26,7 +26,14 @@ Inspirado em [Designed to Scale](https://designed-to-scale.vercel.app/), [Protoc
 | 11 | Deploy e segurança | Calculadora de portas com offset | Deploy / Segurança |
 | 12 | Testes unitários | Test runner com mock e asserções | Testes unitários |
 
-Mais: **guia da prova** (pesos dos domínios, plano de 4 semanas) e **simulado** com 37 questões originais (modo treino e modo prova cronometrado, nota por domínio).
+Mais: **guia da prova** (pesos dos domínios, plano de 4 semanas) e **simulado** com 39 questões originais (modo treino e modo prova cronometrado, nota por domínio).
+
+### Como o curso ensina
+
+- **Do concreto ao abstrato:** primeiro o desenho (a Central dos Correios), depois o termo técnico, depois o laboratório.
+- **Adivinhe antes de ver:** nos momentos-chave o desenho pausa e pede um palpite; errar a previsão e ver o certo logo depois fixa muito mais.
+- **Confira se ficou:** perguntas rápidas no fim de cada lição.
+- **Revisão espaçada:** cada resposta entra num sistema de caixas (Leitner). Errou, volta em minutos; acertou, volta em 1, 3, 7, 14 e 30 dias. A página *Revisão do dia* mistura perguntas de lições diferentes. Tudo fica salvo no navegador, sem servidor.
 
 ## Rodar localmente (Docker)
 
@@ -68,4 +75,4 @@ Projeto independente, sem vínculo com a WSO2. Criado por [André Luiz](https://
 
 ### English
 
-Free, bilingual interactive course aligned with the **WSO2 Certified Micro Integrator Developer – V4 (MI 4.6)** exam domains: 12 lessons with hands-on labs (mediation engine, endpoint suspension, EIP animations, data services, port offsets, unit tests), an exam guide and a 37-question original practice exam. Run with `docker compose up site` (port 8083) and test with `docker compose run --rm test`. Code under MIT, content under CC BY 4.0. Not affiliated with WSO2.
+Free, bilingual interactive course aligned with the **WSO2 Certified Micro Integrator Developer – V4 (MI 4.6)** exam domains: 12 lessons with hands-on labs (mediation engine, endpoint suspension, EIP animations, data services, port offsets, unit tests), an exam guide and a 39-question original practice exam, guess-before-you-see prompts in the cartoons and browser-only spaced repetition (Leitner boxes). Run with `docker compose up site` (port 8083) and test with `docker compose run --rm test`. Code under MIT, content under CC BY 4.0. Not affiliated with WSO2.

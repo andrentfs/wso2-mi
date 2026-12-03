@@ -26,3 +26,17 @@ test('historinhas: atores existem, textos bilíngues, tempos crescentes', () => 
     for (const row of def.legend || []) assert.ok(both(row[1]) && both(row[2]), `${id}: legenda bilíngue`);
   }
 });
+
+test('previsões: bilíngues e gabarito válido', () => {
+  let n = 0;
+  for (const [id, make] of Object.entries(STORIES)) {
+    for (const sc of make(L).scenes) {
+      if (!sc.predict) continue;
+      n++;
+      const p = sc.predict;
+      assert.ok(both(p.q) && p.options.every(both) && (!p.why || both(p.why)), `${id}: previsão bilíngue`);
+      assert.ok(Number.isInteger(p.a) && p.a >= 0 && p.a < p.options.length, `${id}: gabarito`);
+    }
+  }
+  assert.ok(n >= 18, `poucas previsões: ${n}`);
+});

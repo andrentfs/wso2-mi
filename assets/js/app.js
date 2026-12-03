@@ -4,6 +4,7 @@ import { renderExam } from './exam/exam.js';
 import { QUESTIONS } from './exam/questions.js';
 import { STORIES } from './story/index.js';
 import { story } from './story/engine.js';
+import { lessonCheck, renderReview, dueCount } from './exam/quick.js';
 import l01 from './lessons/01-por-que-integrar.js';
 import l02 from './lessons/02-arquitetura.js';
 import l03 from './lessons/03-gatilhos.js';
@@ -60,6 +61,7 @@ function renderChrome() {
     h('h4', L(UI.lessons)),
     ...LESSONS.map((l, i) => h('a', { href: `#/licao/${l.id}`, class: [cur === `#/licao/${l.id}` ? 'active' : '', done.has(l.id) ? 'done' : ''].join(' ') }, h('span.num', String(i + 1).padStart(2, '0')), L(l.title))),
     h('h4', L(UI.exam)),
+    h('a', { href: '#/revisao', class: cur === '#/revisao' ? 'active' : '' }, h('span.num', '🔁'), L({ pt: 'Revisão do dia', en: 'Today’s review' }), dueCount() ? h('span.tag.warn', { style: { marginLeft: 'auto' } }, String(dueCount())) : null),
     h('a', { href: '#/guia', class: cur === '#/guia' ? 'active' : '' }, h('span.num', '◎'), L(UI.guide)),
     h('a', { href: '#/simulado', class: cur === '#/simulado' ? 'active' : '' }, h('span.num', '✎'), L(UI.sim)),
   );
@@ -88,6 +90,8 @@ function home() {
       h('a.btn.primary', { href: `#/licao/${LESSONS[0].id}`, style: { textDecoration: 'none' } }, L({ pt: 'Começar pela lição 1', en: 'Start with lesson 1' })),
       h('a.btn', { href: '#/guia', style: { textDecoration: 'none' } }, L(UI.guide)),
       h('span.small.muted', L({ pt: `Progresso: ${done.size}/${LESSONS.length} lições (${progress}%)`, en: `Progress: ${done.size}/${LESSONS.length} lessons (${progress}%)` }))),
+    dueCount() ? h('a.callout.exam', { href: '#/revisao', 'data-label': L({ pt: 'Revisão do dia', en: 'Today’s review' }), style: { display: 'block', textDecoration: 'none', color: 'var(--text)' } },
+      L({ pt: `🔁 Você tem ${dueCount()} pergunta(s) para revisar agora. Leva uns 5 minutos e é o que mais ajuda a não esquecer. →`, en: `🔁 You have ${dueCount()} question(s) to review now. It takes about 5 minutes and is the best way not to forget. →` })) : null,
     h('div.grid.g3.hero-grid', LESSONS.map((l, i) => h('a.card', { href: `#/licao/${l.id}` },
       h('div.row', h('span.eyebrow', String(i + 1).padStart(2, '0')), h('span.spacer'), done.has(l.id) ? h('span.tag.ok', '✓') : null),
       h('h3', L(l.title)), h('p.small.muted', L(l.summary)), h('span.tag', L(domainOf(l.domain)))))),
@@ -139,6 +143,8 @@ function lesson(id) {
   const body = h('div');
   main.append(body);
   l.render(body);
+  const check = lessonCheck(l.id);
+  if (check) main.append(check);
   const prev = LESSONS[i - 1];
   const next = LESSONS[i + 1];
   main.append(h('div.pager',
@@ -160,6 +166,7 @@ function route() {
   else if (page === 'licao') lesson(arg);
   else if (page === 'guia') guide();
   else if (page === 'simulado') renderExam(main);
+  else if (page === 'revisao') renderReview(main);
   else notFound();
   main.append(footer());
   renderChrome();
@@ -169,5 +176,6 @@ function route() {
 }
 
 window.addEventListener('hashchange', route);
+window.addEventListener('srs-change', () => renderChrome());
 document.documentElement.lang = state.lang === 'pt' ? 'pt-BR' : 'en';
 route();

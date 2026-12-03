@@ -1,6 +1,7 @@
 import { h, L, store } from '../ui.js';
 import { QUESTIONS } from './questions.js';
 import { DOMAINS, domainOf } from './domains.js';
+import { record } from './quick.js';
 
 const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
 
@@ -93,6 +94,7 @@ export function renderExam(root) {
 }
 
 function grade(q, opts, fb) {
+  if (q.locked) return;
   q.locked = true;
   const correct = new Set(q.a);
   q.correct = q.chosen.size === correct.size && [...q.chosen].every((c) => correct.has(c));
@@ -101,4 +103,5 @@ function grade(q, opts, fb) {
     else if (q.chosen.has(oi)) el.classList.add('wrong');
   });
   fb.innerHTML = (q.correct ? '✅ ' : '❌ ') + L(q.e);
+  record(q, q.correct); // alimenta a revisão espaçada
 }

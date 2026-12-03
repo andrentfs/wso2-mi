@@ -1,7 +1,9 @@
 // Motor de "historinhas": cenas com personagens que andam, balões de fala e narração simples.
 // Definição:
 //   { title, bg: 'town'|'indoor'|'plain', actors: { id: svgString }, legend: [[emoji, {pt,en}, termo]],
-//     scenes: [{ say: {pt,en}, set: { id: {x,y,s,r,o,anim} }, then: [{ at: ms, set: {...} }], bubbles: [{x,y,text}], ms }] }
+//     scenes: [{ say: {pt,en}, set: { id: {x,y,s,r,o,anim} }, then: [{ at: ms, set: {...} }], bubbles: [{x,y,text}], ms,
+//                predict?: { q, options: [..], a: índiceCerto, why? } }] }
+// Cenas com `predict` pausam antes de mostrar o que acontece e pedem um palpite (aprendizagem por previsão).
 // Atores que não aparecem no estado ficam escondidos. O estado é cumulativo, então dá para voltar cenas.
 
 import { h, L, reduced } from '../ui.js';
@@ -79,11 +81,53 @@ export function story(def) {
     })));
   }
 
+  const revealed = new Set();
+  const predictBox = h('div.story-predict', { hidden: true });
+  stage.append(predictBox);
+
+  function updateNav() {
+    counter.textContent = `${idx + 1}/${def.scenes.length}`;
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === idx));
+    prevBtn.disabled = idx === 0;
+    nextBtn.disabled = idx === def.scenes.length - 1;
+  }
+
+  // "Adivinhe antes de ver": mostra a pergunta com o palco ainda na cena anterior.
+  function showPredict(i) {
+    stop();
+    const pr = def.scenes[i].predict;
+    const prev = {};
+    for (let k = 0; k < i; k++) {
+      for (const set of [def.scenes[k].set, ...(def.scenes[k].then || []).map((t) => t.set)]) {
+        for (const [a, v] of Object.entries(set || {})) prev[a] = { ...(prev[a] || {}), ...v };
+      }
+    }
+    apply(prev);
+    drawBubbles([]);
+    caption.innerHTML = `<span class="story-num">${i + 1}</span>🤔 <b>${L({ pt: 'Adivinhe antes de ver!', en: 'Guess before you see!' })}</b> ${L(pr.q)}`;
+    const fb = h('div.story-predict-fb');
+    const reveal = h('button.btn.primary', { hidden: true, onclick: () => { revealed.add(i); go(i); } }, L({ pt: 'Ver o que acontece ▶', en: 'See what happens ▶' }));
+    const opts = pr.options.map((o, k) => h('button.story-opt', { onclick: () => {
+      opts.forEach((b, j) => { b.disabled = true; if (j === pr.a) b.classList.add('right'); else if (j === k) b.classList.add('wrong'); });
+      fb.innerHTML = (k === pr.a ? L({ pt: '🎉 Acertou!', en: '🎉 You got it!' }) : L({ pt: '🙂 Quase! Veja a certa em verde.', en: '🙂 Close! The right one is in green.' })) + (pr.why ? ` ${L(pr.why)}` : '');
+      reveal.hidden = false;
+      reveal.focus();
+    } }, L(o)));
+    predictBox.replaceChildren(h('div.story-predict-card',
+      h('div.story-predict-title', '🤔 ', L({ pt: 'O que você acha que vai acontecer?', en: 'What do you think will happen?' })),
+      h('div.story-predict-q', { html: L(pr.q) }), ...opts, fb,
+      h('div.row', reveal, h('button.btn.small.story-skip', { onclick: () => { revealed.add(i); go(i); } }, L({ pt: 'pular', en: 'skip' })))));
+    predictBox.hidden = false;
+    updateNav();
+  }
+
   function go(i) {
     timers.forEach(clearTimeout);
     timers = [];
     idx = Math.max(0, Math.min(def.scenes.length - 1, i));
     const sc = def.scenes[idx];
+    if (sc.predict && !revealed.has(idx)) { showPredict(idx); return; }
+    predictBox.hidden = true;
     apply(computeState(def.scenes, idx));
     drawBubbles(sc.bubbles);
     (sc.then || []).forEach((t) => {
@@ -96,10 +140,7 @@ export function story(def) {
       }, reduced() ? 0 : t.at));
     });
     caption.innerHTML = `<span class="story-num">${idx + 1}</span>${L(sc.say)}`;
-    counter.textContent = `${idx + 1}/${def.scenes.length}`;
-    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === idx));
-    prevBtn.disabled = idx === 0;
-    nextBtn.disabled = idx === def.scenes.length - 1;
+    updateNav();
   }
 
   // estado depois de aplicar os "then" até t (inclusive) da cena atual
@@ -134,7 +175,7 @@ export function story(def) {
   const prevBtn = h('button.btn', { onclick: () => { stop(); go(idx - 1); } }, L({ pt: '◀ Voltar', en: '◀ Back' }));
   const nextBtn = h('button.btn.primary', { onclick: () => { stop(); go(idx + 1); } }, L({ pt: 'Próxima ▶', en: 'Next ▶' }));
   const playBtn = h('button.btn', { onclick: () => (playing ? stop() : play()) });
-  const replay = h('button.btn', { onclick: () => { stop(); go(0); play(); } }, '↺');
+  const replay = h('button.btn', { onclick: () => { stop(); revealed.clear(); go(0); play(); } }, '↺');
   def.scenes.forEach((_, k) => dots.append(h('button', { 'aria-label': `${k + 1}`, onclick: () => { stop(); go(k); } })));
   stop();
 
