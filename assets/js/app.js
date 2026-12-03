@@ -2,6 +2,8 @@ import { h, L, P, state, store } from './ui.js';
 import { DOMAINS, domainOf } from './exam/domains.js';
 import { renderExam } from './exam/exam.js';
 import { QUESTIONS } from './exam/questions.js';
+import { STORIES } from './story/index.js';
+import { story } from './story/engine.js';
 import l01 from './lessons/01-por-que-integrar.js';
 import l02 from './lessons/02-arquitetura.js';
 import l03 from './lessons/03-gatilhos.js';
@@ -133,6 +135,7 @@ function lesson(id) {
   if (i < 0) return notFound();
   const l = LESSONS[i];
   main.append(h('div.eyebrow', `${L({ pt: 'Lição', en: 'Lesson' })} ${String(i + 1).padStart(2, '0')} · ${L(domainOf(l.domain))}`), h('h1', L(l.title)), h('p.lead', L(l.summary)));
+  if (STORIES[l.id]) main.append(story(STORIES[l.id](L)));
   const body = h('div');
   main.append(body);
   l.render(body);

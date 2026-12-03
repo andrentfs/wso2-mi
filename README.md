@@ -5,7 +5,7 @@
 
 🌐 **https://andrentfs.github.io/wso2-mi/**
 
-Curso interativo, gratuito e bilíngue (PT-BR / EN), alinhado aos domínios da certificação **WSO2 Certified Micro Integrator Developer – V4 (MI 4.6)**. Cada lição tem um laboratório: você manda mensagens, derruba backends, muda configurações e vê o que acontece.
+Curso interativo, gratuito e bilíngue (PT-BR / EN), alinhado aos domínios da certificação **WSO2 Certified Micro Integrator Developer – V4 (MI 4.6)**. Cada lição começa com um **desenho animado** (a Central dos Correios, a carta com carinha, o carteiro que tira sonecas…) que explica o funcionamento interno para quem nunca viu TI, e depois tem um laboratório: você manda mensagens, derruba backends, muda configurações e vê o que acontece.
 
 Inspirado em [Designed to Scale](https://designed-to-scale.vercel.app/), [Protocol Explorer](https://protocol-explorer-alpha.vercel.app/), [Spark to Wheels](https://spark-to-wheels.vercel.app/), [Aprenda Arduino](https://learn-arduino-red.vercel.app/pt/) e [Foldwise](https://github.com/atultiwari/foldwise) — deste último vem o princípio de **separar o que é medição do que é modelo**: toda simulação leva o selo ◇ *modelo didático*.
 
@@ -46,6 +46,7 @@ assets/js/ui.js                # helpers de DOM e i18n
 assets/js/sim/                 # lógica pura e testada: expressões, motor de mediação, endpoints, portas, URIs
 assets/js/lessons/             # uma lição por arquivo, texto em {pt, en}
 assets/js/exam/                # domínios, questões e simulado
+assets/js/story/               # desenhos animados: motor de cenas, personagens SVG e as 12 historinhas
 tests/                         # node --test
 docs/adr/                      # decisões de arquitetura
 ```
