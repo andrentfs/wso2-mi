@@ -1,22 +1,24 @@
 import { h, L, P, lab, examTip, sleep, reduced } from '../ui.js';
 
+// Movimento na tela: ease-in-out forte em cada trecho (o pacote desacelera em cada parada).
+const EASE_IN_OUT = 'cubic-bezier(0.77, 0, 0.175, 1)';
+
+// Leva o círculo pelos pontos com transform (Web Animations API, fora da thread principal)
+// e, no fim, grava a posição final em cx/cy.
 function along(el, pts, ms) {
-  return new Promise((resolve) => {
-    if (reduced()) { const [x, y] = pts[pts.length - 1]; el.setAttribute('cx', x); el.setAttribute('cy', y); return resolve(); }
-    const segs = pts.slice(1).map((p, i) => Math.hypot(p[0] - pts[i][0], p[1] - pts[i][1]));
-    const total = segs.reduce((a, b) => a + b, 0);
-    const t0 = performance.now();
-    const tick = (t) => {
-      let d = Math.min(1, (t - t0) / ms) * total;
-      let i = 0;
-      while (i < segs.length - 1 && d > segs[i]) { d -= segs[i]; i++; }
-      const f = segs[i] ? d / segs[i] : 1;
-      el.setAttribute('cx', pts[i][0] + (pts[i + 1][0] - pts[i][0]) * f);
-      el.setAttribute('cy', pts[i][1] + (pts[i + 1][1] - pts[i][1]) * f);
-      if (t - t0 < ms) requestAnimationFrame(tick); else resolve();
-    };
-    requestAnimationFrame(tick);
-  });
+  const p = pts.map(([x, y]) => [Number(x), Number(y)]);
+  const end = p[p.length - 1];
+  const settle = () => { el.style.transform = ''; el.setAttribute('cx', end[0]); el.setAttribute('cy', end[1]); };
+  if (reduced() || p.length < 2) { settle(); return Promise.resolve(); }
+  const [x0, y0] = p[0];
+  el.setAttribute('cx', x0);
+  el.setAttribute('cy', y0);
+  const cum = [0];
+  for (let i = 1; i < p.length; i++) cum.push(cum[i - 1] + Math.hypot(p[i][0] - p[i - 1][0], p[i][1] - p[i - 1][1]));
+  const total = cum[cum.length - 1] || 1;
+  const frames = p.map(([x, y], i) => ({ transform: `translate(${x - x0}px, ${y - y0}px)`, offset: cum[i] / total, easing: EASE_IN_OUT }));
+  const anim = el.animate(frames, { duration: ms, fill: 'forwards' });
+  return anim.finished.catch(() => {}).then(() => { settle(); anim.cancel(); });
 }
 const box = (x, y, w, hh, label, fill = 'var(--card)', strong = false) => [
   h('rect', { x, y, width: w, height: hh, rx: 10, fill, stroke: strong ? 'var(--accent)' : 'var(--line)', 'stroke-width': 2 }),

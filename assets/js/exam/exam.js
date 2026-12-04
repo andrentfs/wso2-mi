@@ -79,12 +79,15 @@ export function renderExam(root) {
       const pct = Math.round((right / qs.length) * 100);
       const prev = store('exam-best');
       if (!prev || pct > prev.pct) store('exam-best', { pct, date: new Date().toLocaleDateString() });
-      const res = h('div.card', { style: { borderColor: 'var(--accent)' } },
+      // barras entram em sequência: intervalos de 50 → 30 ms, cada vez mais curtos
+      let delay = 120;
+      const nextDelay = (k) => { const d = delay; delay += Math.max(30, 50 - k * 5); return `${d}ms`; };
+      const res = h('div.card.result-enter', { style: { borderColor: 'var(--accent)' } },
         h('h2', { style: { marginTop: 0 } }, `${right}/${qs.length} · ${pct}%`),
         h('p.small.muted', L({ pt: 'A WSO2 não divulga a nota de corte nesta página; use 70%+ como meta pessoal de estudo.', en: 'WSO2 does not publish the pass mark on this page; use 70%+ as a personal study target.' })),
-        DOMAINS.filter((d) => byDomain[d.id]).map((d) => {
+        DOMAINS.filter((d) => byDomain[d.id]).map((d, k) => {
           const s = byDomain[d.id]; const p = Math.round((s.ok / s.n) * 100);
-          return h('div', { style: { margin: '8px 0' } }, h('div.row.small', h('span', L(d)), h('span.spacer'), h('span.mono', `${s.ok}/${s.n}`)), h('div.bar', h('i', { style: { width: `${p}%`, background: p >= 70 ? 'var(--ok)' : p >= 50 ? 'var(--warn)' : 'var(--bad)' } })));
+          return h('div', { style: { margin: '8px 0' } }, h('div.row.small', h('span', L(d)), h('span.spacer'), h('span.mono', `${s.ok}/${s.n}`)), h('div.bar', h('i.bar-grow', { style: { width: `${p}%`, background: p >= 70 ? 'var(--ok)' : p >= 50 ? 'var(--warn)' : 'var(--bad)', animationDelay: nextDelay(k) } })));
         }),
         h('div', { style: { marginTop: '12px' } }, h('button.btn', { onclick: () => { root.replaceChildren(); renderExam(root); window.scrollTo(0, 0); } }, L({ pt: 'Novo simulado', en: 'New exam' }))));
       area.prepend(res);
