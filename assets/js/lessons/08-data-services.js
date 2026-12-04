@@ -73,7 +73,7 @@ export default {
         return;
       }
       const res = Q.exec(rows, p);
-      if (Q.kind === 'write') { out.textContent = L({ pt: '202 Accepted — linha inserida (veja a tabela).', en: '202 Accepted — row inserted (see the table).' }); const keep = out.textContent; draw(); out.textContent = keep; return; }
+      if (Q.kind === 'write') { out.textContent = L({ pt: '202 Accepted — linha inserida (veja a tabela).', en: '202 Accepted — row inserted (see the table).' }); const keep = out.textContent; draw(); out.textContent = keep; table.querySelector('tbody tr:last-child')?.classList.add('row-new'); return; }
       out.textContent = fmt === 'json' ? JSON.stringify({ Clientes: { Cliente: res } }, null, 2) : toXml(res);
     }
     draw();

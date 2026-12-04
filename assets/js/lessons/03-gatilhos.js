@@ -80,7 +80,7 @@ export default {
       h('div.row', method, path, h('button.btn.primary', { onclick: send }, L({ pt: 'Enviar', en: 'Send' }))),
       h('div.row.small', { style: { margin: '8px 0' } }, L({ pt: 'Exemplos:', en: 'Examples:' }),
         SAMPLES.map(([m, p]) => h('button.btn.small', { onclick: () => { method.value = m; path.value = p; send(); } }, `${m} ${p}`))),
-      h('table.t', h('thead', h('tr', h('th', L({ pt: 'Métodos', en: 'Methods' })), h('th', 'Pattern'), h('th', ''))), h('tbody', rows)),
+      h('table.t.dispatch', h('thead', h('tr', h('th', L({ pt: 'Métodos', en: 'Methods' })), h('th', 'Pattern'), h('th', ''))), h('tbody', rows)),
       result,
     ));
     send();

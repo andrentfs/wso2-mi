@@ -1,4 +1,6 @@
-import { h, L, P, lab, examTip, note } from '../ui.js';
+import { h, L, P, lab, examTip, note, reduced } from '../ui.js';
+
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'; // = --ease-out
 
 export default {
   id: 'por-que-integrar',
@@ -18,9 +20,10 @@ export default {
     const svg = h('svg', { viewBox: '0 0 520 340', width: '100%', role: 'img', 'aria-label': 'diagrama' });
     const count = h('div.row');
     const slider = h('input', { type: 'range', min: 2, max: 14, value: n, oninput: (e) => { n = +e.target.value; draw(); } });
-    const toggle = h('button.btn.primary', { onclick: () => { hub = !hub; draw(); } });
+    const toggle = h('button.btn.primary', { onclick: () => { hub = !hub; draw(true); } });
 
-    function draw() {
+    // animate = true só no botão: o slider precisa acompanhar o arraste na hora, sem animação.
+    function draw(animate = false) {
       svg.innerHTML = '';
       const cx = 260, cy = 170, r = 130;
       const pts = Array.from({ length: n }, (_, i) => {
@@ -30,13 +33,24 @@ export default {
       const links = [];
       if (hub) pts.forEach((p) => links.push([p, [cx, cy]]));
       else for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) links.push([pts[i], pts[j]]);
-      links.forEach(([a, b], i) => svg.append(h('line', {
+      const lineOpacity = hub ? 0.9 : 0.7;
+      const lines = links.map(([a, b], i) => h('line', {
         x1: a[0], y1: a[1], x2: b[0], y2: b[1],
-        stroke: hub ? 'var(--accent)' : `hsl(${(i * 37) % 360} 70% 60%)`, 'stroke-width': hub ? 2.5 : 1.4, opacity: hub ? 0.9 : 0.7,
-      })));
+        stroke: hub ? 'var(--accent)' : `hsl(${(i * 37) % 360} 70% 60%)`, 'stroke-width': hub ? 2.5 : 1.4, opacity: lineOpacity,
+      }));
+      svg.append(...lines);
+      let hubBox = null;
       if (hub) {
-        svg.append(h('rect', { x: cx - 42, y: cy - 22, width: 84, height: 44, rx: 10, fill: 'var(--accent)' }));
-        svg.append(h('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', 'font-weight': 800, style: { fill: '#1a0f00' } }, 'MI'));
+        hubBox = h('g', { style: { transformBox: 'fill-box', transformOrigin: 'center' } },
+          h('rect', { x: cx - 42, y: cy - 22, width: 84, height: 44, rx: 10, fill: 'var(--accent)' }),
+          h('text', { x: cx, y: cy + 5, 'text-anchor': 'middle', 'font-weight': 800, style: { fill: '#1a0f00' } }, 'MI'));
+        svg.append(hubBox);
+      }
+      // Troca espaguete ↔ MI no meio: as linhas novas surgem em fade e o MI parte de 0.95.
+      if (animate) {
+        const t = { duration: 250, easing: EASE_OUT };
+        lines.forEach((l) => l.animate([{ opacity: 0 }, { opacity: lineOpacity }], t));
+        hubBox?.animate(reduced() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'scale(0.95)' }, { opacity: 1, transform: 'none' }], t);
       }
       const names = ['ERP', 'CRM', 'Loja', 'Pagto', 'SAP', 'Legado', 'Fila', 'SFTP', 'BI', 'App', 'SOAP', 'Email', 'IoT', 'RH'];
       pts.forEach(([x, y], i) => {
