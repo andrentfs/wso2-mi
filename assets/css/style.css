@@ -185,6 +185,18 @@ svg .muted { fill: var(--muted); }
 }
 @keyframes fade { from { opacity: 0 } }
 
+/* ---------- laboratórios: mudanças de estado (find-animation-opportunities + animate) ---------- */
+/* correção das respostas: só a cor muda, rápido (dezenas de vezes por sessão) */
+.opt { transition: transform 160ms var(--ease-out), background-color 150ms ease, border-color 150ms ease; }
+/* despachante de resources: a linha que casou ganha cor sem salto */
+.dispatch tr { transition: background-color 200ms ease; }
+/* simulador de suspensão: etiqueta de estado troca de cor sem salto */
+.state-badge { transition: color 200ms ease, border-color 200ms ease; }
+/* data service: linha recém-inserida aparece e fica marcada por um instante */
+.row-new { animation: row-in 200ms var(--ease-out), row-glow 900ms ease; }
+@keyframes row-in { from { opacity: 0; } }
+@keyframes row-glow { from { background-color: color-mix(in srgb, var(--ok) 22%, transparent); } }
+
 /* ---------- historinhas (desenho animado) ---------- */
 .story { margin: 10px 0 30px; border: 3px solid #2b2d42; border-radius: 22px; background: #fffdf6; color: #2b2d42; overflow: hidden; box-shadow: 0 6px 0 #2b2d42; }
 .story .kid, .story-caption, .story-bubble, .story-head, .story-legend { font-family: "Comic Sans MS", "Comic Neue", "Chalkboard SE", "Marker Felt", "Segoe Print", cursive, var(--sans); }

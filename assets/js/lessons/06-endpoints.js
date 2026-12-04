@@ -1,4 +1,6 @@
-import { h, L, P, lab, examTip, note } from '../ui.js';
+import { h, L, P, lab, examTip, note, reduced } from '../ui.js';
+
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)'; // = --ease-out
 import { initialState, request, failover, ACTIVE, TIMEOUT, SUSPENDED } from '../sim/endpoint.js';
 
 const COLORS = { [ACTIVE]: 'var(--ok)', [TIMEOUT]: 'var(--warn)', [SUSPENDED]: 'var(--bad)' };
@@ -26,7 +28,7 @@ export default {
     let st = initialState();
     let now = 0;
     let up = false;
-    const badge = h('span.tag');
+    const badge = h('span.tag.state-badge'); // cor transiciona em 200ms (style.css)
     const clock = h('span.tag');
     const log = h('div.logbox', { style: { maxHeight: '200px' } });
     const timeline = h('svg', { viewBox: '0 0 600 40', width: '100%', height: 40, preserveAspectRatio: 'xMinYMid meet' });
@@ -65,6 +67,13 @@ export default {
       log.prepend(h('div', h('span', { class: r.outcome === 'ok' ? 'lv-INFO' : r.outcome === 'error' ? 'lv-WARN' : 'lv-ERROR' }, `[t=${now / 1000}s] `), L(msg)));
       now += 1000;
       paint();
+      // só a marca nova entra (de 0.9 + opacidade); as antigas ficam paradas
+      const fresh = timeline.querySelector('circle:last-of-type');
+      if (fresh) {
+        fresh.style.transformBox = 'fill-box';
+        fresh.style.transformOrigin = 'center';
+        fresh.animate(reduced() ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'scale(0.9)' }, { opacity: 1, transform: 'none' }], { duration: 160, easing: EASE_OUT });
+      }
     }
     function wait(sec) { now += sec * 1000; paint(); }
     function reset() { st = initialState(); now = 0; marks.length = 0; log.replaceChildren(); paint(); }
@@ -116,18 +125,35 @@ export default {
     const flog = h('div.logbox', { style: { maxHeight: '140px' } });
     function fdraw(served = -1, tried = []) {
       fsvg.replaceChildren();
+      const lines = [];
       fsvg.append(h('rect', { x: 20, y: 75, width: 110, height: 40, rx: 10, fill: 'var(--accent)' }), h('text', { x: 75, y: 100, 'text-anchor': 'middle', 'font-weight': 700, style: { fill: '#1a0f00' } }, 'Failover EP'));
       ['primário', 'secundário', 'contingência'].forEach((name, i) => {
         const y = 20 + i * 60;
         const s = fs[i];
         const susp = s.state === SUSPENDED && fnow < s.suspendedUntil;
         const t = tried.find((x) => x.index === i);
-        fsvg.append(h('line', { x1: 130, y1: 95, x2: 380, y2: y + 20, stroke: i === served ? 'var(--ok)' : t ? 'var(--bad)' : 'var(--line)', 'stroke-width': i === served ? 4 : 2, 'stroke-dasharray': susp ? '5 5' : null }));
+        lines[i] = h('line', { x1: 130, y1: 95, x2: 380, y2: y + 20, stroke: i === served ? 'var(--ok)' : t ? 'var(--bad)' : 'var(--line)', 'stroke-width': i === served ? 4 : 2, 'stroke-dasharray': susp ? '5 5' : null });
+        fsvg.append(lines[i]);
         const g = h('g', { style: { cursor: 'pointer' }, onclick: () => { health[i] = !health[i]; fdraw(); } });
         g.append(h('rect', { x: 380, y, width: 190, height: 40, rx: 10, fill: 'var(--card)', stroke: health[i] ? 'var(--ok)' : 'var(--bad)', 'stroke-width': 2 }),
           h('text', { x: 475, y: y + 18, 'text-anchor': 'middle', 'font-size': 13 }, `${L({ pt: name, en: ['primary', 'secondary', 'contingency'][i] })} ${health[i] ? '✓' : '✗'}`),
           h('text', { x: 475, y: y + 33, 'text-anchor': 'middle', 'font-size': 10.5, class: 'muted' }, susp ? `SUSPENDED ${(s.suspendedUntil - fnow) / 1000}s` : s.state));
         fsvg.append(g);
+      });
+      return lines;
+    }
+    // Mostra o caminho da requisição: cada rota tentada se desenha na ordem das tentativas
+    // (220ms cada, 60ms de intervalo); a que atendeu, em verde, vem por último.
+    function drawRoutes(lines, tried) {
+      tried.forEach(({ index }, k) => {
+        const line = lines[index];
+        if (!line) return;
+        const timing = { duration: reduced() ? 200 : 220, delay: k * 280, easing: EASE_OUT, fill: 'backwards' };
+        if (reduced()) { line.animate([{ opacity: 0 }, { opacity: 1 }], timing); return; }
+        const len = line.getTotalLength();
+        line.style.strokeDasharray = len;
+        const anim = line.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], timing);
+        anim.finished.then(() => { line.style.strokeDasharray = ''; }, () => {});
       });
     }
     function fsend() {
@@ -136,7 +162,7 @@ export default {
       flog.prepend(h('div', h('span', { class: r.servedBy >= 0 ? 'lv-INFO' : 'lv-ERROR' }, `[t=${fnow / 1000}s] `),
         r.servedBy >= 0 ? L({ pt: `atendido pelo membro ${r.servedBy + 1} (tentativas: ${r.tried.length})`, en: `served by member ${r.servedBy + 1} (attempts: ${r.tried.length})` })
           : L({ pt: 'todos falharam → fault sequence', en: 'all failed → fault sequence' })));
-      fdraw(r.servedBy, r.tried);
+      drawRoutes(fdraw(r.servedBy, r.tried), r.tried);
       fnow += 1000;
     }
     fdraw();
