@@ -96,7 +96,7 @@ function home() {
       h('a.btn', { href: '#/guia', style: { textDecoration: 'none' } }, L(UI.guide)),
       h('span.small.muted', L({ pt: `Progresso: ${done.size}/${LESSONS.length} lições (${progress}%)`, en: `Progress: ${done.size}/${LESSONS.length} lessons (${progress}%)` }))),
     dueCount() ? h('a.callout.exam', { href: '#/revisao', 'data-label': L({ pt: 'Revisão do dia', en: 'Today’s review' }), style: { display: 'block', textDecoration: 'none', color: 'var(--text)' } },
-      L({ pt: `🔁 Você tem ${dueCount()} pergunta(s) para revisar agora. Leva uns 5 minutos e é o que mais ajuda a não esquecer. →`, en: `🔁 You have ${dueCount()} question(s) to review now. It takes about 5 minutes and is the best way not to forget. →` })) : null,
+      L({ pt: `🔁 Você tem ${dueCount()} pergunta(s) para revisar agora. Leva uns 5 minutos e é o que mais ajuda a não esquecer. →`, en: `🔁 You have ${dueCount()} question(s) to review now. It takes about 5 minutes and is the best way not to forget. →` })) : '',
     h('div.grid.g3.hero-grid', LESSONS.map((l, i) => h('a.card', { href: `#/licao/${l.id}` },
       h('div.row', h('span.eyebrow', String(i + 1).padStart(2, '0')), h('span.spacer'), done.has(l.id) ? h('span.tag.ok', '✓') : null),
       h('h3', L(l.title)), h('p.small.muted', L(l.summary)), h('span.tag', L(domainOf(l.domain)))))),
