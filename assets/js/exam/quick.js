@@ -1,6 +1,7 @@
 // Perguntas rápidas com correção na hora, ligadas à revisão espaçada.
 import { h, L, store } from '../ui.js';
 import { QUESTIONS } from './questions.js';
+import { HARD_QUESTIONS } from './hard/index.js';
 import { domainOf } from './domains.js';
 import { qid, review, buildSession, stats, nextDue } from './srs.js';
 
@@ -79,7 +80,7 @@ export function renderReview(root) {
   );
   const area = h('div', { style: { marginTop: '20px' } });
   root.append(area);
-  const session = buildSession(QUESTIONS, cards, now, 10);
+  const session = buildSession([...QUESTIONS, ...HARD_QUESTIONS], cards, now, 10);
   if (session.length) {
     area.append(h('p', h('b', L({ pt: `${session.length} pergunta(s) de lições misturadas:`, en: `${session.length} question(s) from mixed lessons:` }))));
     session.forEach((q, i) => area.append(questionCard(q, { index: i, total: session.length })));

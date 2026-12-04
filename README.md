@@ -26,7 +26,7 @@ Inspirado em [Designed to Scale](https://designed-to-scale.vercel.app/), [Protoc
 | 11 | Deploy e segurança | Calculadora de portas com offset | Deploy / Segurança |
 | 12 | Testes unitários | Test runner com mock e asserções | Testes unitários |
 
-Mais: **guia da prova** (pesos dos domínios, plano de 6 semanas) e **simulado** com 50 questões originais (modo treino e modo prova cronometrado, nota por domínio).
+Mais: **guia da prova** (pesos dos domínios, plano de 6 semanas) e **simulado** com 250 questões originais: 50 de base e 200 difíceis, acima do nível da prova e conferidas na documentação oficial do 4.6. Tem modo treino, modo prova cronometrado, prova de 50 questões sorteada pelos pesos oficiais e nota por domínio.
 
 ### Como o curso ensina
 
@@ -52,7 +52,7 @@ assets/js/app.js               # rotas (#/licao/...), menu, idioma, progresso
 assets/js/ui.js                # helpers de DOM e i18n
 assets/js/sim/                 # lógica pura e testada: expressões, motor de mediação, endpoints, portas, URIs
 assets/js/lessons/             # uma lição por arquivo, texto em {pt, en}
-assets/js/exam/                # domínios, questões e simulado
+assets/js/exam/                # domínios, questões e simulado (hard/ = banco difícil)
 assets/js/story/               # desenhos animados: motor de cenas, personagens SVG e as 12 historinhas
 tests/                         # node --test
 docs/adr/                      # decisões de arquitetura
@@ -75,4 +75,4 @@ Projeto independente, sem vínculo com a WSO2. Criado por [André Luiz](https://
 
 ### English
 
-Free, bilingual interactive course aligned with the **WSO2 Certified Micro Integrator Developer – V4 (MI 4.6)** exam domains: 12 lessons with hands-on labs (mediation engine, endpoint suspension, EIP animations, data services, port offsets, unit tests), an exam guide and a 50-question original practice exam, guess-before-you-see prompts in the cartoons and browser-only spaced repetition (Leitner boxes). Run with `docker compose up site` (port 8083) and test with `docker compose run --rm test`. Code under MIT, content under CC BY 4.0. Not affiliated with WSO2.
+Free, bilingual interactive course aligned with the **WSO2 Certified Micro Integrator Developer – V4 (MI 4.6)** exam domains: 12 lessons with hands-on labs (mediation engine, endpoint suspension, EIP animations, data services, port offsets, unit tests), an exam guide and a practice exam with 250 original questions (50 base, 200 hard, checked against the official 4.6 docs; 50-question mode weighted like the real exam), guess-before-you-see prompts in the cartoons and browser-only spaced repetition (Leitner boxes). Run with `docker compose up site` (port 8083) and test with `docker compose run --rm test`. Code under MIT, content under CC BY 4.0. Not affiliated with WSO2.
