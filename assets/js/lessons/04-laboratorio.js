@@ -236,8 +236,8 @@ export default {
       }),
       h('h2', L({ pt: 'Quem trata o erro?', en: 'Who handles the error?' })),
       P({
-        pt: 'Quando algo falha, o MI procura uma fault sequence nesta ordem: (1) a <code>faultSequence</code>/onError do <b>resource, proxy ou sequence</b> onde o erro ocorreu; (2) se não houver, a sequence global chamada <b>fault</b>; (3) o tratamento padrão do servidor. Lá dentro estão <code>ERROR_CODE</code>, <code>ERROR_MESSAGE</code>, <code>ERROR_DETAIL</code> e <code>ERROR_EXCEPTION</code>.',
-        en: 'When something fails, MI looks for a fault sequence in this order: (1) the <code>faultSequence</code>/onError of the <b>resource, proxy or sequence</b> where the error happened; (2) if there is none, the global sequence named <b>fault</b>; (3) the server’s default handling. Inside it you have <code>ERROR_CODE</code>, <code>ERROR_MESSAGE</code>, <code>ERROR_DETAIL</code> and <code>ERROR_EXCEPTION</code>.',
+        pt: 'Quando algo falha, o MI procura uma fault sequence nesta ordem: (1) a <code>faultSequence</code>/onError do <b>resource, proxy ou sequence</b> onde o erro ocorreu; (2) se não houver, a fault sequence padrão, que se chama <b>fault</b> e registra no log a mensagem, o payload e o erro. Lá dentro estão <code>ERROR_CODE</code>, <code>ERROR_MESSAGE</code>, <code>ERROR_DETAIL</code> e <code>ERROR_EXCEPTION</code>.',
+        en: 'When something fails, MI looks for a fault sequence in this order: (1) the <code>faultSequence</code>/onError of the <b>resource, proxy or sequence</b> where the error happened; (2) if there is none, the default fault sequence, named <b>fault</b>, which logs the message, the payload and the error. Inside it you have <code>ERROR_CODE</code>, <code>ERROR_MESSAGE</code>, <code>ERROR_DETAIL</code> and <code>ERROR_EXCEPTION</code>.',
       }),
       P({
         pt: 'Atenção: um backend que responde <b>HTTP 500</b> não é, por si só, uma falha de transporte; a resposta chega ao fluxo normalmente. Para tratar status não-2xx, confira <code>$axis2:HTTP_SC</code> num Filter depois do Call (ou use propriedades como <code>FORCE_ERROR_ON_SOAP_FAULT</code> para faults SOAP).',
