@@ -2,14 +2,20 @@ import { h, L, store } from '../ui.js';
 import { QUESTIONS } from './questions.js';
 import { DOMAINS, domainOf } from './domains.js';
 import { record } from './quick.js';
+import { HARD_QUESTIONS } from './hard/index.js';
+import { shuffle, weightedPick } from './pick.js';
 
-const shuffle = (a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+export const BANKS = {
+  base: { qs: QUESTIONS, pt: 'Base', en: 'Base' },
+  hard: { qs: HARD_QUESTIONS, pt: 'Difíceis', en: 'Hard' },
+  all: { qs: [...QUESTIONS, ...HARD_QUESTIONS], pt: 'Todas', en: 'All' },
+};
 
 export function renderExam(root) {
   root.append(
     h('div.eyebrow', L({ pt: 'Simulado', en: 'Practice exam' })),
     h('h1', L({ pt: 'Simulado MI Developer V4', en: 'MI Developer V4 practice exam' })),
-    h('p.lead', L({ pt: `${QUESTIONS.length} questões originais, escritas para estudo e distribuídas pelos domínios oficiais. Não são questões da prova real.`, en: `${QUESTIONS.length} original questions, written for study and spread across the official domains. They are not real exam questions.` })),
+    h('p.lead', L({ pt: `${QUESTIONS.length} questões de base e ${HARD_QUESTIONS.length} difíceis, todas originais e conferidas na documentação oficial do MI 4.6. As difíceis ficam acima do nível da prova, com pegadinhas de padrões, unidades e exceções. Não são questões da prova real.`, en: `${QUESTIONS.length} base and ${HARD_QUESTIONS.length} hard questions, all original and checked against the official MI 4.6 docs. The hard ones sit above exam level, with traps on defaults, units and exceptions. They are not real exam questions.` })),
   );
   const best = store('exam-best');
   if (best) root.append(h('p.small.muted', L({ pt: `Seu melhor resultado: ${best.pct}% (${best.date})`, en: `Your best result: ${best.pct}% (${best.date})` })));
@@ -17,15 +23,21 @@ export function renderExam(root) {
   const setup = h('div.card');
   let mode = 'train';
   let size = 20;
+  let bank = 'hard';
   const modeBtns = h('div.row');
+  const bankBtns = h('div.row');
   const sizeBtns = h('div.row');
   const drawSetup = () => {
+    bankBtns.replaceChildren(...Object.entries(BANKS).map(([v, b]) => h('button.pill', { 'aria-pressed': bank === v, onclick: () => { bank = v; if (size > BANKS[v].qs.length) size = 20; drawSetup(); } }, `${L(b)} (${b.qs.length})`)));
     modeBtns.replaceChildren(...[['train', { pt: 'Treino (correção na hora)', en: 'Practice (instant feedback)' }], ['exam', { pt: 'Prova (cronômetro, correção no fim)', en: 'Exam (timer, graded at the end)' }]]
       .map(([v, lab]) => h('button.pill', { 'aria-pressed': mode === v, onclick: () => { mode = v; drawSetup(); } }, L(lab))));
-    sizeBtns.replaceChildren(...[10, 20, QUESTIONS.length].map((n) => h('button.pill', { 'aria-pressed': size === n, onclick: () => { size = n; drawSetup(); } }, n === QUESTIONS.length ? L({ pt: `Todas (${n})`, en: `All (${n})` }) : String(n))));
+    const total = BANKS[bank].qs.length;
+    const sizes = [10, 20, 50, total].filter((n, i, a) => n <= total && a.indexOf(n) === i);
+    sizeBtns.replaceChildren(...sizes.map((n) => h('button.pill', { 'aria-pressed': size === n, onclick: () => { size = n; drawSetup(); } },
+      n === total ? L({ pt: `Todas (${n})`, en: `All (${n})` }) : n === 50 ? L({ pt: '50, pesos da prova', en: '50, exam weights' }) : String(n))));
   };
   drawSetup();
-  setup.append(h('h3', L({ pt: 'Modo', en: 'Mode' })), modeBtns, h('h3', L({ pt: 'Quantidade', en: 'How many' })), sizeBtns,
+  setup.append(h('h3', L({ pt: 'Banco', en: 'Question bank' })), bankBtns, h('h3', L({ pt: 'Modo', en: 'Mode' })), modeBtns, h('h3', L({ pt: 'Quantidade', en: 'How many' })), sizeBtns,
     h('div', { style: { marginTop: '14px' } }, h('button.btn.primary', { onclick: () => start() }, L({ pt: 'Começar', en: 'Start' }))));
   root.append(setup);
 
@@ -34,7 +46,8 @@ export function renderExam(root) {
 
   function start() {
     setup.remove();
-    const qs = shuffle(QUESTIONS).slice(0, size).map((q) => ({ ...q, order: shuffle(q.o.map((_, i) => i)), chosen: new Set() }));
+    const pool = BANKS[bank].qs;
+    const qs = (size === 50 && pool.length > 50 ? weightedPick(pool, 50) : shuffle(pool).slice(0, size)).map((q) => ({ ...q, order: shuffle(q.o.map((_, i) => i)), chosen: new Set() }));
     const minutes = Math.round((150 / 50) * qs.length);
     let deadline = Date.now() + minutes * 60000;
     let timer = null;
