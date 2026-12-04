@@ -110,8 +110,23 @@ export default {
         li({ pt: '<b>OData:</b> habilitar OData num data service RESTful gera operações CRUD automaticamente.', en: '<b>OData:</b> enabling OData on a RESTful data service generates CRUD operations automatically.' }),
         li({ pt: '<b>Batch requests</b> e <b>request box</b>: executar várias operações numa só chamada, com comportamento transacional.', en: '<b>Batch requests</b> and <b>request box</b>: run several operations in one call, with transactional behavior.' }),
         li({ pt: '<b>Nested queries</b>: o resultado de uma query alimenta outra (ex.: cliente + pedidos).', en: '<b>Nested queries</b>: one query’s result feeds another (e.g. customer + orders).' }),
-        li({ pt: 'Data services podem ser chamados de dentro de uma sequence (mediação) — integração de dados + mediação no mesmo runtime.', en: 'Data services can be called from inside a sequence (mediation) — data integration and mediation in the same runtime.' }),
+        li({ pt: 'Data services podem ser chamados de dentro de uma sequence pelo mediator <b>Data Service Call</b> — integração de dados + mediação no mesmo runtime.', en: 'Data services can be called from inside a sequence with the <b>Data Service Call</b> mediator — data integration and mediation in the same runtime.' }),
+        li({ pt: 'Outras fontes além de RDBMS e CSV aparecem na documentação (por exemplo, planilhas Excel e Google Sheets), cada uma com limites de CRUD diferentes. Leia a tabela de capacidades na doc do 4.6 antes da prova.', en: 'Sources beyond RDBMS and CSV appear in the docs (for example Excel and Google Sheets spreadsheets), each with different CRUD limits. Read the capability table in the 4.6 docs before the exam.' }),
       ),
+      h('h2', L({ pt: 'Banco direto na mediação: DBLookup e DBReport', en: 'Database straight from mediation: DBLookup and DBReport' })),
+      P({
+        pt: 'Quando você só precisa de uma consulta ou uma gravação simples no meio de um fluxo, não precisa criar um data service. O <b>DBLookup</b> faz um SELECT e guarda o resultado em propriedades (ex.: enriquecer o pedido com o nome do cliente). O <b>DBReport</b> grava no banco (ex.: uma linha de auditoria). Os dois usam um datasource (por nome do pool, definido no <code>deployment.toml</code>) ou uma conexão própria.',
+        en: 'When you only need a simple query or write in the middle of a flow, you do not need a data service. <b>DBLookup</b> runs a SELECT and stores the result in properties (e.g. enrich an order with the customer name). <b>DBReport</b> writes to the database (e.g. an audit row). Both use a datasource (by pool name, defined in <code>deployment.toml</code>) or their own connection.',
+      }),
+      h('pre', `<dblookup>
+  <connection><pool><dsName>crmDB</dsName></pool></connection>
+  <statement>
+    <sql>SELECT nome FROM clientes WHERE id = ?</sql>
+    <parameter expression="$ctx:clienteId" type="INTEGER"/>
+    <result name="nomeCliente" column="nome"/>
+  </statement>
+</dblookup>`),
+      note({ pt: 'Regra prática: consulta/gravação pontual dentro de um fluxo → DBLookup/DBReport. Expor dados como API reutilizável, com várias queries → Data Service.', en: 'Rule of thumb: a one-off query/write inside a flow → DBLookup/DBReport. Exposing data as a reusable API with several queries → Data Service.' }),
       examTip({
         pt: 'A questão de amostra oficial desse domínio pergunta qual afirmação sobre tipos de datasource é verdadeira. Lembre: CSV não tem escrita, e o suporte a outras fontes se estende com datasources customizados.',
         en: 'The official sample question for this domain asks which statement about datasource types is true. Remember: CSV has no writes, and support for other sources is extended with custom datasources.',

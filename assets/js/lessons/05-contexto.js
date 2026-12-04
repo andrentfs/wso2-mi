@@ -61,6 +61,27 @@ export default {
         ].map(([a, b, c]) => h('tr', h('td', h('code', a)), h('td', { html: L(b) }), h('td.small.muted', L(c)))))),
     );
 
+    root.append(
+      h('h2', L({ pt: 'Dois baldes: contexto Synapse e contexto Axis2', en: 'Two buckets: Synapse context and Axis2 context' })),
+      P({
+        pt: 'Cada mensagem carrega dois contextos, e confundi-los é o erro mais comum. O <b>contexto Synapse</b> é a memória interna do fluxo (escopo <code>default</code>; é onde o Property grava quando você não informa <code>scope</code>). O <b>contexto Axis2</b> conversa com o transporte e o motor SOAP/REST: escopos <code>axis2</code>, <code>axis2-client</code>, <code>transport</code> e <code>operation</code>.',
+        en: 'Every message carries two contexts, and mixing them up is the most common mistake. The <b>Synapse context</b> is the flow’s internal memory (<code>default</code> scope; where Property writes when you give no <code>scope</code>). The <b>Axis2 context</b> talks to the transport and the SOAP/REST engine: the <code>axis2</code>, <code>axis2-client</code>, <code>transport</code> and <code>operation</code> scopes.',
+      }),
+      h('pre', `<property name="id"     expression="$ctx:id"/>             <!-- default -->
+<property name="status" expression="$axis2:HTTP_SC"/>      <!-- axis2 -->
+<property name="auth"   expression="$trp:Authorization"/>  <!-- header recebido / incoming header -->
+<property name="cat"    expression="$url:categoria"/>      <!-- query param -->
+<property name="pid"    expression="get-property('uri.var.id')"/>`),
+      note({
+        pt: 'Esses prefixos são a sintaxe XPath clássica. No MI 4.4+ as <b>Synapse Expressions</b> fazem o mesmo de forma mais simples (<code>${payload.x}</code>, <code>${vars.x}</code>, <code>${headers.x}</code>, <code>${props.synapse.x}</code>, <code>${params.queryParams.x}</code>). A prova do 4.6 pode trazer as duas formas; confira a sintaxe exata na documentação.',
+        en: 'These prefixes are the classic XPath syntax. In MI 4.4+ <b>Synapse Expressions</b> do the same more simply (<code>${payload.x}</code>, <code>${vars.x}</code>, <code>${headers.x}</code>, <code>${props.synapse.x}</code>, <code>${params.queryParams.x}</code>). The 4.6 exam may show both forms; check the exact syntax in the docs.',
+      }),
+      examTip({
+        pt: 'Regra de bolso: quer <b>mudar o comportamento</b> do MI ou o que sai para o cliente? <code>axis2</code>. Quer <b>mandar um cabeçalho</b>? <code>transport</code>. Só quer <b>guardar um valor</b>? <code>default</code> (ou Variable, no 4.4+). Propriedades no escopo default <b>não</b> viram cabeçalho.',
+        en: 'Rule of thumb: want to <b>change MI’s behavior</b> or what goes out to the client? <code>axis2</code>. Want to <b>send a header</b>? <code>transport</code>. Just want to <b>keep a value</b>? <code>default</code> (or Variable, in 4.4+). Properties in default scope do <b>not</b> become headers.',
+      }),
+    );
+
     // mini-jogo de escopos
     const quizBox = h('div');
     QUIZ.forEach((item) => {

@@ -97,4 +97,4 @@ export function renderReview(root) {
       } }, L({ pt: 'Treinar mesmo assim (5 misturadas)', en: 'Practice anyway (5 mixed)' }))));
   }
 }
-function stat(big, small) { return h('div.card', h('div', { style: { fontSize: '30px', fontWeight: 800, color: 'var(--accent)' } }, String(big)), h('div.small.muted', L(small))); }
+function stat(big, small) { return h('div.card', h('div', { style: { fontSize: '1.875rem', fontWeight: 800, color: 'var(--accent-ink)' } }, String(big)), h('div.small.muted', L(small))); }

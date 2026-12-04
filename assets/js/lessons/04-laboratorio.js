@@ -220,6 +220,46 @@ export default {
     choose(sc);
 
     root.append(
+      h('h2', L({ pt: 'Call, Send, Respond, Loopback e Drop', en: 'Call, Send, Respond, Loopback and Drop' })),
+      P({ pt: 'Esses cinco decidem o que acontece com o fluxo. É o tema que mais gera pegadinha em mediação:', en: 'These five decide what happens to the flow. It is the topic with the most traps in mediation:' }),
+      h('table.t', h('thead', h('tr', h('th', 'Mediator'), h('th', L({ pt: 'O que faz', en: 'What it does' })), h('th', L({ pt: 'O fluxo continua?', en: 'Does the flow continue?' })))),
+        h('tbody', [
+          ['call', { pt: 'Chama o endpoint e recebe a resposta <b>no próprio fluxo</b>.', en: 'Calls the endpoint and receives the response <b>in the same flow</b>.' }, { pt: '<b>Sim</b>: os mediators seguintes já veem a resposta.', en: '<b>Yes</b>: the next mediators already see the response.' }],
+          ['send', { pt: 'Envia e entrega a resposta a <b>outra</b> sequence (out/onComplete).', en: 'Sends and hands the response to <b>another</b> sequence (out/onComplete).' }, { pt: 'Não: o fluxo atual termina.', en: 'No: the current flow ends.' }],
+          ['respond', { pt: 'Devolve a mensagem atual ao cliente.', en: 'Returns the current message to the client.' }, { pt: 'Não.', en: 'No.' }],
+          ['loopback', { pt: 'Passa a mensagem do fluxo de entrada para o de saída (out/response), sem chamar backend.', en: 'Moves the message from the in flow to the out (response) flow, without calling a backend.' }, { pt: 'Segue na sequence de saída.', en: 'Continues in the out sequence.' }],
+          ['drop', { pt: 'Descarta a mensagem.', en: 'Discards the message.' }, { pt: 'Não.', en: 'No.' }],
+        ].map(([a, b, c]) => h('tr', h('td', h('code', a)), h('td', { html: L(b) }), h('td', { html: L(c) }))))),
+      note({
+        pt: 'O <b>call</b> é <b>não bloqueante</b> por padrão: libera a thread enquanto espera o backend. Com <code>blocking="true"</code> ele segura a thread; isso existe para casos específicos (por exemplo, transportes que exigem bloqueio). Em integrações novas, o padrão é <code>call</code> não bloqueante + <code>respond</code>.',
+        en: '<b>Call</b> is <b>non-blocking</b> by default: it frees the thread while waiting for the backend. With <code>blocking="true"</code> it holds the thread; that exists for specific cases (e.g. transports that require blocking). In new integrations, the default is non-blocking <code>call</code> + <code>respond</code>.',
+      }),
+      h('h2', L({ pt: 'Quem trata o erro?', en: 'Who handles the error?' })),
+      P({
+        pt: 'Quando algo falha, o MI procura uma fault sequence nesta ordem: (1) a <code>faultSequence</code>/onError do <b>resource, proxy ou sequence</b> onde o erro ocorreu; (2) se não houver, a sequence global chamada <b>fault</b>; (3) o tratamento padrão do servidor. Lá dentro estão <code>ERROR_CODE</code>, <code>ERROR_MESSAGE</code>, <code>ERROR_DETAIL</code> e <code>ERROR_EXCEPTION</code>.',
+        en: 'When something fails, MI looks for a fault sequence in this order: (1) the <code>faultSequence</code>/onError of the <b>resource, proxy or sequence</b> where the error happened; (2) if there is none, the global sequence named <b>fault</b>; (3) the server’s default handling. Inside it you have <code>ERROR_CODE</code>, <code>ERROR_MESSAGE</code>, <code>ERROR_DETAIL</code> and <code>ERROR_EXCEPTION</code>.',
+      }),
+      P({
+        pt: 'Atenção: um backend que responde <b>HTTP 500</b> não é, por si só, uma falha de transporte; a resposta chega ao fluxo normalmente. Para tratar status não-2xx, confira <code>$axis2:HTTP_SC</code> num Filter depois do Call (ou use propriedades como <code>FORCE_ERROR_ON_SOAP_FAULT</code> para faults SOAP).',
+        en: 'Watch out: a backend that replies with <b>HTTP 500</b> is not, by itself, a transport failure; the response reaches the flow normally. To handle non-2xx statuses, check <code>$axis2:HTTP_SC</code> in a Filter after the Call (or use properties such as <code>FORCE_ERROR_ON_SOAP_FAULT</code> for SOAP faults).',
+      }),
+      h('h2', L({ pt: 'Mediators por função', en: 'Mediators by function' })),
+      P({ pt: 'Estude os mediators pelo que fazem, não em ordem alfabética:', en: 'Study mediators by what they do, not alphabetically:' }),
+      h('table.t', h('tbody', [
+        [{ pt: 'Chamada', en: 'Calling' }, 'Call, Send, Respond, Loopback, Callout'],
+        [{ pt: 'Estado', en: 'State' }, 'Variable (4.4+), Property, Property Group'],
+        [{ pt: 'Transformação', en: 'Transformation' }, 'PayloadFactory, Enrich, XSLT / FastXSLT, XQuery, Data Mapper, Header, JSON Transform'],
+        [{ pt: 'Fluxo', en: 'Flow' }, 'Filter (then/else), Switch (case/default), Validate (on-fail), Drop'],
+        [{ pt: 'Dividir e juntar', en: 'Split and merge' }, 'Iterate, ForEach, Aggregate, Clone, Scatter Gather'],
+        [{ pt: 'Resiliência e controle', en: 'Resilience and control' }, 'Cache, Throttle, Store'],
+        [{ pt: 'Dados', en: 'Data' }, 'DBLookup, DBReport, Data Service Call'],
+        [{ pt: 'Extensão', en: 'Extension' }, 'Class, Script'],
+        [{ pt: 'Observação', en: 'Observation' }, 'Log (simple, headers, full, custom)'],
+      ].map(([a, b]) => h('tr', h('td', h('b', L(a))), h('td.mono.small', b))))),
+      note({
+        pt: 'Duas pegadinhas de PayloadFactory: o <code>media-type</code> (json ou xml) decide o formato gerado; e um XML sem namespace dentro do <code>&lt;format&gt;</code> precisa de <code>xmlns=""</code>, senão herda o namespace do Synapse.',
+        en: 'Two PayloadFactory traps: <code>media-type</code> (json or xml) decides the generated format; and namespace-less XML inside <code>&lt;format&gt;</code> needs <code>xmlns=""</code>, otherwise it inherits the Synapse namespace.',
+      }),
       h('h2', L({ pt: 'Mediators que mais caem', en: 'Most-tested mediators' })),
       h('table.t', h('tbody', [
         ['Log', { pt: 'Registra mensagem/propriedades. Categorias INFO, DEBUG, WARN, ERROR…', en: 'Logs a message/properties. Categories INFO, DEBUG, WARN, ERROR…' }],
