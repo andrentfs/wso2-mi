@@ -150,7 +150,7 @@ function guide() {
     ),
   );
 }
-function stat(big, small) { return h('div.card', h('div', { style: { fontSize: '30px', fontWeight: 800, color: 'var(--accent)' } }, big), h('div.small.muted', L(small))); }
+function stat(big, small) { return h('div.card', h('div', { style: { fontSize: '1.875rem', fontWeight: 800, color: 'var(--accent-ink)' } }, big), h('div.small.muted', L(small))); }
 
 function lesson(id) {
   const i = LESSONS.findIndex((l) => l.id === id);
