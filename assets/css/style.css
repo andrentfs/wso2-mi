@@ -57,7 +57,9 @@ button { font: inherit; cursor: pointer; }
 .brand .logo { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, var(--accent), #ffb259); display: grid; place-items: center; color: #1a0f00; font-weight: 900; font-size: 0.875rem; }
 .topbar .spacer { flex: 1; }
 .pill { border: 1px solid var(--line-strong); background: var(--card); color: var(--text); border-radius: 999px; padding: 5px 12px; font-size: 0.9375rem; }
-.pill[aria-pressed="true"] { border-color: var(--accent); color: var(--accent-ink); }
+.pill[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #1a0f00; font-weight: 700; }
+.pill[aria-pressed="true"]::before { content: "✓ "; }
+.topbar .pill[aria-pressed="true"]::before { content: none; }
 .shell { display: grid; grid-template-columns: 280px 1fr; min-height: calc(100vh - 53px); }
 nav.side { border-right: 1px solid var(--line); padding: 16px 12px; position: sticky; top: 53px; height: calc(100vh - 53px); overflow: auto; }
 nav.side h4 { margin: 14px 8px 6px; font-size: 0.8438rem; letter-spacing: .02em; color: var(--muted); }
