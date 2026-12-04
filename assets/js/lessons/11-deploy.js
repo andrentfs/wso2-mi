@@ -21,7 +21,7 @@ export default {
 FROM wso2/wso2mi:4.6.0
 COPY target/PedidosCApp_1.0.0.car /home/wso2carbon/wso2mi-4.6.0/repository/deployment/server/carbonapps/
 `),
-      note({ pt: 'Confirme a tag e o caminho da imagem oficial no Docker Hub/documentação da sua versão antes de usar.', en: 'Confirm the official image tag and path on Docker Hub/the docs for your version before using it.' }),
+      note({ pt: 'A tag <code>wso2/wso2mi:4.6.0</code> aparece na documentação oficial; confira o caminho interno da instalação na imagem antes de usar.', en: 'The <code>wso2/wso2mi:4.6.0</code> tag appears in the official docs; check the install path inside the image before using it.' }),
       h('h2', L({ pt: 'Calculadora de portas', en: 'Port calculator' })),
       P({
         pt: 'O MI já nasce com um <b>offset interno de 10</b> — por isso 8290 e não 8280. Ao rodar várias instâncias na mesma máquina, você define um offset (no <code>deployment.toml</code> em <code>[server] offset</code> ou com <code>-DportOffset</code>), e ele <b>substitui</b> o 10:',
@@ -66,12 +66,12 @@ db_pass = "[outraSenha]"`),
       }),
       h('h2', L({ pt: 'Segredos dentro dos artefatos', en: 'Secrets inside artifacts' })),
       P({
-        pt: 'Em sequences e connectors, segredos do vault são lidos por expressão (no MI 4.4+, com Synapse Expressions como <code>${wso2-vault(\'alias\')}</code>; em versões anteriores, com a função XPath <code>wso2:vault-lookup(\'alias\')</code>). Valores que mudam por ambiente (URLs, filas) entram como <b>configurables</b> do projeto, preenchidos por arquivo ou variável de ambiente — a mesma CApp roda em dev, homologação e produção.',
-        en: 'In sequences and connectors, vault secrets are read through an expression (in MI 4.4+, with Synapse Expressions such as <code>${wso2-vault(\'alias\')}</code>; in earlier versions, with the <code>wso2:vault-lookup(\'alias\')</code> XPath function). Values that vary per environment (URLs, queues) become project <b>configurables</b>, filled from a file or environment variable — the same CApp runs in dev, staging and production.',
+        pt: 'Em sequences e connectors, segredos do vault são lidos por expressão (no MI 4.4+, com Synapse Expressions como <code>${wso2-vault(\'alias\')}</code>, ou <code>hashicorp-vault(...)</code> para o HashiCorp Vault; em versões anteriores, com a função XPath <code>wso2:vault-lookup(\'alias\')</code>). Valores que mudam por ambiente (URLs, filas) entram como <b>configurables</b> do projeto, preenchidos por arquivo ou variável de ambiente — a mesma CApp roda em dev, homologação e produção.',
+        en: 'In sequences and connectors, vault secrets are read through an expression (in MI 4.4+, with Synapse Expressions such as <code>${wso2-vault(\'alias\')}</code>, or <code>hashicorp-vault(...)</code> for HashiCorp Vault; in earlier versions, with the <code>wso2:vault-lookup(\'alias\')</code> XPath function). Values that vary per environment (URLs, queues) become project <b>configurables</b>, filled from a file or environment variable — the same CApp runs in dev, staging and production.',
       }),
       note({
-        pt: 'Novidade do 4.6 nas notas de versão: suporte a <b>criptografia pós-quântica</b> (algoritmos resistentes a computadores quânticos). Leia a nota de release antes da prova: novidades da versão base costumam virar questão.',
-        en: 'New in 4.6 per the release notes: <b>post-quantum cryptography</b> support (algorithms resistant to quantum computers). Read the release note before the exam: new features of the base version often become questions.',
+        pt: 'Novidades de segurança do 4.6 (página oficial “About this Release”): runtime com <b>criptografia pós-quântica</b>; suporte ao provedor criptográfico <b>Bouncy Castle FIPS</b>, para ambientes regulados; e um handler de autenticação <b>OAuth 2.0 (JWT)</b> para proteger APIs REST com token. Novidades da versão base costumam virar questão.',
+        en: 'Security features new in 4.6 (official “About this Release” page): a <b>post-quantum</b>-ready runtime; support for the <b>Bouncy Castle FIPS</b> crypto provider, for regulated environments; and an <b>OAuth 2.0 (JWT)</b> authentication handler to protect REST APIs with tokens. New features of the base version often become questions.',
       }),
       h('h2', L({ pt: 'Checklist de produção', en: 'Production checklist' })),
       h('ul', [
