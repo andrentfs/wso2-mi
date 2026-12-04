@@ -116,7 +116,8 @@ h3 { font-size: 1.125rem; margin: 20px 0 6px; }
 .btn:disabled { opacity: .45; cursor: not-allowed; }
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 label.ctl { display: grid; gap: 4px; font-size: 0.875rem; color: var(--muted); }
-input[type="text"], input[type="number"], select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 10px; font: 0.9375rem var(--mono); }
+input[type="text"], input[type="number"], select, textarea { background: var(--bg); color: var(--text); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 10px; font: max(16px, 1rem) var(--mono); }
+/* 16px é o mínimo: abaixo disso o Safari do iPhone dá zoom na página ao tocar no campo */
 textarea { width: 100%; min-height: 110px; resize: vertical; }
 input[type="range"] { accent-color: var(--accent); }
 .tag { display: inline-block; font: 600 0.8125rem var(--mono); padding: 2px 8px; border-radius: 6px; background: var(--bg); border: 1px solid var(--line); color: var(--muted); }

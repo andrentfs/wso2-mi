@@ -35,8 +35,13 @@ const UI = {
 
 // ---------- estado global ----------
 state.lang = store('lang') || (navigator.language?.startsWith('pt') ? 'pt' : 'en');
-const theme = store('theme') || 'dark';
-document.documentElement.dataset.theme = theme;
+// Tema: aplica no <html> e acerta a cor da barra do navegador no celular (theme-color).
+const THEME_BAR = { dark: '#0b1020', light: '#f6f7fb' };
+function applyTheme(t) {
+  document.documentElement.dataset.theme = t;
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_BAR[t] || THEME_BAR.dark);
+}
+applyTheme(store('theme') || 'dark');
 const done = new Set(store('done') || []);
 
 const main = document.querySelector('main');
@@ -53,7 +58,7 @@ function renderChrome() {
     h('a.pill.hide-sm', { href: '#/simulado', style: { textDecoration: 'none' } }, '📝 ', L(UI.sim)),
     h('button.pill', { 'aria-pressed': state.lang === 'pt', onclick: () => setLang('pt') }, 'PT'),
     h('button.pill', { 'aria-pressed': state.lang === 'en', onclick: () => setLang('en') }, 'EN'),
-    h('button.pill', { 'aria-label': 'theme', onclick: () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = t; store('theme', t); } }, '◐'),
+    h('button.pill', { 'aria-label': 'theme', onclick: () => { const t = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; applyTheme(t); store('theme', t); } }, '◐'),
   );
   const cur = location.hash;
   nav.replaceChildren(
