@@ -94,6 +94,20 @@ export default {
         pt: 'No VS Code você trabalha num <b>projeto de integração</b> (Maven). O build gera um <b>Carbon Application</b> (arquivo <code>.car</code>, a “CApp”) com todos os artefatos. Para implantar, a CApp vai para <code>&lt;MI_HOME&gt;/repository/deployment/server/carbonapps</code> — o MI faz hot deploy — ou é embutida numa imagem Docker.',
         en: 'In VS Code you work in an <b>integration project</b> (Maven). The build produces a <b>Carbon Application</b> (a <code>.car</code> file, the “CApp”) with all artifacts. To deploy, the CApp goes to <code>&lt;MI_HOME&gt;/repository/deployment/server/carbonapps</code> — MI hot-deploys it — or gets baked into a Docker image.',
       }),
+      h('h2', L({ pt: 'Content-aware × content-unaware', en: 'Content-aware vs content-unaware' })),
+      P({
+        pt: 'O transporte <b>PassThrough</b> encaminha os bytes sem interpretá-los. Enquanto ninguém lê o corpo, a mensagem nem é montada na memória. Quando um mediador <b>content-aware</b> precisa do conteúdo (PayloadFactory, Enrich, Filter com JSONPath/XPath sobre o corpo, Log com <code>full</code>), o MI <b>constrói</b> a mensagem com o <b>message builder</b> do <code>Content-Type</code>. Na saída, o <b>message formatter</b> (escolhido por <code>messageType</code>) serializa de volta. Isso custa CPU e memória.',
+        en: 'The <b>PassThrough</b> transport forwards bytes without interpreting them. As long as nobody reads the body, the message is not even built in memory. When a <b>content-aware</b> mediator needs the content (PayloadFactory, Enrich, Filter with JSONPath/XPath on the body, Log with <code>full</code>), MI <b>builds</b> the message with the <code>Content-Type</code>’s <b>message builder</b>. On the way out, the <b>message formatter</b> (picked by <code>messageType</code>) serializes it back. That costs CPU and memory.',
+      }),
+      table([
+        [{ pt: 'Content-unaware', en: 'Content-unaware' }, { pt: 'Não tocam o corpo: Call/Send sem transformação, Property com valor fixo, Drop, Respond. A mensagem passa direto.', en: 'Do not touch the body: Call/Send without transformation, Property with a fixed value, Drop, Respond. The message streams through.' }],
+        [{ pt: 'Content-aware', en: 'Content-aware' }, { pt: 'Leem ou mudam o corpo: PayloadFactory, Enrich, XSLT, Data Mapper, Iterate/ForEach, Script. Forçam o build.', en: 'Read or change the body: PayloadFactory, Enrich, XSLT, Data Mapper, Iterate/ForEach, Script. They force a build.' }],
+        [{ pt: 'Condicionalmente content-aware', en: 'Conditionally content-aware' }, { pt: 'Depende da configuração: Log (só se pedir o payload), Filter/Switch (só se a expressão olhar o corpo), Property (só se a expressão ler o corpo).', en: 'Depends on configuration: Log (only if it asks for the payload), Filter/Switch (only if the expression looks at the body), Property (only if its expression reads the body).' }],
+      ]),
+      examTip({
+        pt: 'A documentação classifica cada mediator nessas três categorias. Pergunta típica: “quais mediators forçam a construção da mensagem?”. Lembre que builders e formatters entram em cena justamente quando alguém precisa do conteúdo.',
+        en: 'The docs classify each mediator into these three categories. Typical question: “which mediators force the message to be built?”. Remember that builders and formatters come into play exactly when someone needs the content.',
+      }),
     );
   },
 };

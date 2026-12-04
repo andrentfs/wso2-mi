@@ -1,4 +1,4 @@
-import { h, L, P, state, store } from './ui.js';
+import { h, L, P, state, store, examTip } from './ui.js';
 import { DOMAINS, domainOf } from './exam/domains.js';
 import { renderExam } from './exam/exam.js';
 import { QUESTIONS } from './exam/questions.js';
@@ -117,13 +117,31 @@ function guide() {
         h('div.bar', h('i', { style: { width: `${d.weight * 3}%` } })),
         h('div.row.small.muted', { style: { marginTop: '4px' } }, lessons.map((l) => h('a', { href: `#/licao/${l.id}` }, L(l.title))), h('span.spacer'), `${nq} ${L({ pt: 'questões no simulado', en: 'practice questions' })}`));
     })),
-    h('h2', L({ pt: 'Plano de estudo sugerido', en: 'Suggested study plan' })),
-    h('ol', [
-      { pt: '<b>Semana 1 — base (52%)</b>: lições 1, 2, 6 e 7 (conceitos centrais) + 4 e 5 (mediação). Faça o curso oficial <i>Developer Fundamentals</i> em paralelo.', en: '<b>Week 1 — foundation (52%)</b>: lessons 1, 2, 6 and 7 (core concepts) + 4 and 5 (mediation). Take the official <i>Developer Fundamentals</i> course in parallel.' },
-      { pt: '<b>Semana 2 — extensões (20%)</b>: lição 9 e mão na massa: escreva um Class mediator, use um connector, crie um sequence template.', en: '<b>Week 2 — extensions (20%)</b>: lesson 9 and hands-on: write a Class mediator, use a connector, create a sequence template.' },
-      { pt: '<b>Semana 3 — o resto (28%)</b>: lições 3, 8, 10, 11 e 12. Suba o MI em Docker, implante uma CApp, ligue wire logs pelo CLI, rode um teste unitário.', en: '<b>Week 3 — the rest (28%)</b>: lessons 3, 8, 10, 11 and 12. Run MI in Docker, deploy a CApp, enable wire logs via the CLI, run a unit test.' },
-      { pt: '<b>Semana 4 — revisão</b>: simulado no modo Prova até passar de 80% em todos os domínios; revise as questões de amostra oficiais.', en: '<b>Week 4 — review</b>: practice exam in Exam mode until you beat 80% in every domain; review the official sample questions.' },
+    h('h2', L({ pt: 'Plano de estudo: 6 semanas, ~10 h por semana', en: 'Study plan: 6 weeks, ~10 h per week' })),
+    P({ pt: 'As horas seguem o peso de cada domínio. Faça os cursos oficiais <i>Developer Fundamentals</i> e <i>Developer Advanced</i> em paralelo e use este site como reforço e laboratório.', en: 'Hours follow each domain’s weight. Take the official <i>Developer Fundamentals</i> and <i>Developer Advanced</i> courses in parallel and use this site as reinforcement and lab.' }),
+    h('table.t', h('thead', h('tr', h('th', L({ pt: 'Semana', en: 'Week' })), h('th', L({ pt: 'Foco', en: 'Focus' })), h('th', L({ pt: 'Lições', en: 'Lessons' })), h('th', L({ pt: 'Entrega prática', en: 'Hands-on deliverable' })))),
+      h('tbody', [
+        ['1', { pt: 'Conceitos centrais: artefatos, caminho da mensagem, endpoints (~10 h)', en: 'Core concepts: artifacts, message path, endpoints (~10 h)' }, [1, 2, 6], { pt: 'Diagrama do fluxo + 3 APIs simples; mude o offset e confira as portas', en: 'Flow diagram + 3 simple APIs; change the offset and check the ports' }],
+        ['2', { pt: 'Conceitos centrais: EIPs, content-awareness, builders (~9 h)', en: 'Core concepts: EIPs, content-awareness, builders (~9 h)' }, [7, 2], { pt: 'Pedido com split (Iterate) e Aggregate', en: 'Order with split (Iterate) and Aggregate' }],
+        ['3', { pt: 'Mediação: escopos, call/send/respond, transformação, fault sequences (~12 h)', en: 'Mediation: scopes, call/send/respond, transformation, fault sequences (~12 h)' }, [4, 5], { pt: 'A mesma integração em JSON e em XML; fault sequence que devolve JSON padronizado', en: 'The same integration in JSON and XML; a fault sequence returning standard JSON' }],
+        ['4', { pt: 'Pontos de extensão (~12 h)', en: 'Extension points (~12 h)' }, [9], { pt: 'Class mediator que valida CPF, o mesmo em Script, um connector e um sequence template', en: 'A Class mediator validating a CPF, the same in Script, a connector and a sequence template' }],
+        ['5', { pt: 'Dados e gatilhos (~8 h)', en: 'Data and triggers (~8 h)' }, [3, 8], { pt: 'Data service (GET + POST), DBLookup e um inbound endpoint', en: 'Data service (GET + POST), DBLookup and an inbound endpoint' }],
+        ['6', { pt: 'Domínios pequenos + revisão (~9 h)', en: 'Small domains + review (~9 h)' }, [10, 11, 12], { pt: 'CApp em Docker, wire logs pelo CLI, um teste unitário; simulado até 80% em todos os domínios', en: 'CApp in Docker, wire logs via the CLI, one unit test; practice exam until 80% in every domain' }],
+      ].map(([w, f, ls, d]) => h('tr', h('td.mono', w), h('td', L(f)), h('td', ls.map((n, k) => [k ? ', ' : '', h('a', { href: `#/licao/${LESSONS[n - 1].id}` }, String(n).padStart(2, '0'))])), h('td.small', L(d)))))),
+    h('h2', L({ pt: 'Novidades do MI 4.6 que podem cair', en: 'MI 4.6 features that may show up' })),
+    P({ pt: 'A prova usa o 4.6 como base. Segundo as notas de versão no GitHub da WSO2, vale ler na documentação:', en: 'The exam is based on 4.6. According to WSO2’s GitHub release notes, read up in the docs on:' }),
+    h('ul', [
+      { pt: 'Roda em <b>JDK 21 ou 25</b>.', en: 'Runs on <b>JDK 21 or 25</b>.' },
+      { pt: '<b>Cobertura de testes unitários</b> para artefatos Synapse (lição 12).', en: '<b>Unit test coverage</b> for Synapse artifacts (lesson 12).' },
+      { pt: '<b>Filtro de spans do OpenTelemetry por mediator</b> (lição 10).', en: '<b>OpenTelemetry span filtering per mediator</b> (lesson 10).' },
+      { pt: 'Suporte a <b>criptografia pós-quântica</b> (lição 11).', en: '<b>Post-quantum cryptography</b> support (lesson 11).' },
     ].map((o) => h('li', { html: L(o) }))),
+    examTip({
+      pt: 'A prova tem 50 questões em 150 minutos: a pressão é de leitura, não de tempo. As questões de amostra cobram critério de escolha (“qual o cenário mais adequado”) mais do que XML decorado. Em “qual afirmação é FALSA”, procure o absoluto: “sempre”, “apenas”, “é obrigatório”.',
+      en: 'The exam has 50 questions in 150 minutes: the pressure is on reading, not time. The sample questions test judgment (“which scenario fits best”) more than memorized XML. In “which statement is FALSE”, look for the absolute: “always”, “only”, “is mandatory”.',
+    }),
+    h('h2', L({ pt: 'Projeto final', en: 'Final project' })),
+    P({ pt: 'Para juntar tudo, construa uma <b>API de pedidos</b> que: valida o payload (Validate), separa os itens (Iterate), consulta o estoque em paralelo, junta as respostas (Aggregate), grava o pedido num data service, avisa o cliente por e-mail (connector), guarda o que falhar numa Message Store para reentrega e responde erros por uma fault sequence. Empacote numa CApp, rode em Docker, ligue métricas e escreva um teste unitário com mock do estoque.', en: 'To tie it all together, build an <b>orders API</b> that: validates the payload (Validate), splits the items (Iterate), checks stock in parallel, merges the responses (Aggregate), stores the order through a data service, emails the customer (connector), keeps failures in a Message Store for redelivery and answers errors through a fault sequence. Package it in a CApp, run it in Docker, turn on metrics and write a unit test with a stock mock.' }),
     h('h2', L({ pt: 'Links oficiais', en: 'Official links' })),
     h('ul',
       h('li', h('a', { href: 'https://wso2.com/training/certification/certified-api-manager-developer-v4-micro-integrator-profile/', target: '_blank', rel: 'noopener' }, L({ pt: 'Página da certificação', en: 'Certification page' }))),

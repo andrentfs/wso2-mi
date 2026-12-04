@@ -102,6 +102,7 @@ export default {
   <mock-services><mock-service>EstoqueMock</mock-service></mock-services>
 </unit-test>`),
       note({ pt: 'Estrutura simplificada para estudo; gere a sua pelo assistente de testes da extensão do VS Code.', en: 'Simplified structure for study; generate yours with the VS Code extension’s test wizard.' }),
+      note({ pt: 'Novidade do 4.6 nas notas de versão: <b>cobertura de testes</b> para artefatos Synapse, ou seja, o relatório mostra quais mediators os seus testes realmente executaram. Como a prova usa o 4.6, vale ler essa parte da documentação.', en: 'New in 4.6 per the release notes: <b>test coverage</b> for Synapse artifacts, meaning the report shows which mediators your tests actually executed. Since the exam uses 4.6, it is worth reading that part of the docs.' }),
       examTip({
         pt: 'Saiba os três blocos: <b>input</b> do caso de teste, <b>mock services</b> (no lugar dos endpoints, com porta, contexto, recursos e resposta) e <b>assertions</b> (<code>assertEquals</code>/<code>assertNotNull</code> sobre <code>$body</code>, propriedades, etc.).',
         en: 'Know the three blocks: the test case <b>input</b>, <b>mock services</b> (standing in for endpoints, with port, context, resources and response) and <b>assertions</b> (<code>assertEquals</code>/<code>assertNotNull</code> on <code>$body</code>, properties, etc.).',
