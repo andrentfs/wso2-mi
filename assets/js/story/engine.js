@@ -57,7 +57,8 @@ export function story(def) {
     const vis = (s.o ?? 1) > 0;
     const tf = `translate(${s.x ?? 0}px, ${s.y ?? 0}px) scale(${s.s ?? 1}) rotate(${s.r ?? 0}deg)`;
     if (vis && !e.visible) {
-      // aparece direto no lugar (sem voar do canto) e cresce
+      // aparece direto no lugar (sem voar do canto) e cresce a partir de 40%:
+      // escolha deliberada do estilo infantil dos desenhos, veja DESIGN.md › Movimento
       e.outer.style.transition = 'none';
       e.outer.style.transform = `translate(${s.x ?? 0}px, ${s.y ?? 0}px) scale(${(s.s ?? 1) * 0.4}) rotate(${s.r ?? 0}deg)`;
       e.outer.getBoundingClientRect();
